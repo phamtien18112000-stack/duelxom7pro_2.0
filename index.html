@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Duel Disk LP Calculator</title>
+<style>
+  :root {
+    --bg-top: #071952;
+    --bg-bot: #030a24;
+    --p1-color: #2979ff;
+    --p2-color: #ff1744;
+    --p3-color: #ff9100;
+    --p4-color: #00c853;
+    --text-light: #ffffff;
+    --text-dark: #101622;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--text-light);
+    background:
+      radial-gradient(circle at 18% 22%, rgba(0, 210, 255, 0.14) 0 3px, transparent 4px),
+      radial-gradient(circle at 82% 18%, rgba(0, 210, 255, 0.14) 0 3px, transparent 4px),
+      radial-gradient(circle at 12% 78%, rgba(0, 210, 255, 0.14) 0 3px, transparent 4px),
+      radial-gradient(circle at 88% 84%, rgba(0, 210, 255, 0.14) 0 3px, transparent 4px),
+      linear-gradient(180deg, var(--bg-top) 0%, #051138 55%, var(--bg-bot) 100%);
+  }
+
+  .circuit-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.24;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 6px 12px 4px;
+  }
+
+  .top-btn {
+    background: transparent;
+    border: none;
+    color: #dbeafe;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 5px;
+  }
+
+  .top-btn:active {
+    opacity: 0.65;
+  }
+
+  .top-btn.left {
+    justify-self: start;
+  }
+
+  .top-btn.right {
+    justify-self: end;
+  }
+
+  #match-timer {
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  #match-timer.paused {
+    color: #fbbf24;
+  }
+
+  /* Chia 50% chiều cao khả dụng cho khu vực 4 Player */
+  .players-grid {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 6px;
+    padding: 2px 8px 4px;
+  }
+
+  /* Bọc thanh điểm bên trái + ô card của từng player */
+  .player-slot {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 0;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  /* Thanh dọc tượng trưng điểm LP nằm bên trái từng player */
+  .lp-bar-track {
+    width: 14px;
+    flex-shrink: 0;
+    background: #090e1a;
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.85);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .player-slot.selected .lp-bar-track {
+    border-color: #ffffff;
+    box-shadow: 0 0 8px var(--tile-color);
+  }
+
+  .lp-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, var(--tile-color) 32%, var(--tile-color) 100%);
+    box-shadow: 0 0 10px var(--tile-color);
+    transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .player-tile {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 2px;
+    overflow: hidden;
+    background: #141b2d;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+  }
+
+  .player-slot.selected .player-tile {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1.5px var(--tile-color), 0 0 14px var(--tile-color);
+    z-index: 3;
+  }
+
+  .player-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    z-index: 0;
+    transition: filter 0.25s ease, transform 0.25s ease;
+  }
+
+  .player-slot.defeated .player-bg {
+    filter: grayscale(0.45) brightness(0.68);
+  }
+
+  .player-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.08) 38%, rgba(0, 0, 0, 0.14) 65%, rgba(0, 0, 0, 0.72) 100%);
+  }
+
+  .defeated-stamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-4deg);
+    z-index: 3;
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #dc2626;
+    text-shadow:
+      0 0 8px rgba(0, 0, 0, 0.9),
+      1px 1px 0 rgba(255, 255, 255, 0.25);
+    pointer-events: none;
+    display: none;
+  }
+
+  .player-slot.defeated .defeated-stamp {
+    display: block;
+  }
+
+  .tile-top {
+    position: relative;
+    z-index: 2;
+    padding: 4px 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tile-name {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tile-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0 5px 4px;
+  }
+
+  .lp-info-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  /* Hình thoi đổi màu của từng player */
+  .diamond-toggle {
+    width: 22px;
+    height: 22px;
+    margin-left: 3px;
+    margin-bottom: 2px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, var(--tile-color) 48%, var(--tile-color) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.94);
+    box-shadow:
+      0 0 8px rgba(0, 0, 0, 0.8),
+      0 0 10px var(--tile-color),
+      inset 0 0 4px rgba(255, 255, 255, 0.5);
+    transform: rotate(45deg);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.14s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .diamond-toggle:hover {
+    transform: rotate(45deg) scale(1.12);
+  }
+
+  .diamond-toggle:active {
+    transform: rotate(45deg) scale(0.9);
+  }
+
+  .lp-readout-wrap {
+    background: rgba(12, 16, 26, 0.72);
+    backdrop-filter: blur(2px);
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: auto;
+  }
+
+  .lp-number {
+    font-size: clamp(1.25rem, 4.4vw, 1.75rem);
+    font-weight: 900;
+    line-height: 1.02;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.98);
+  }
+
+  /* Chia 50% chiều cao khả dụng cho khu vực nút bấm */
+  .keypad-area {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 3px 8px 6px;
+    display: grid;
+    grid-template-rows: 1.05fr 1fr 1fr 1fr 0.95fr;
+    gap: 5px;
+  }
+
+  .calc-top-bar {
+    display: grid;
+    grid-template-columns: 1.9fr 0.9fr 0.9fr 1.1fr;
+    gap: 5px;
+    min-height: 0;
+  }
+
+  .input-screen {
+    position: relative;
+    background: #eef2f6;
+    border: 2.5px solid var(--active-border, #22c55e);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 8px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+    min-height: 0;
+  }
+
+  .input-target-label {
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .input-val {
+    font-size: clamp(1.15rem, 4.2vw, 1.55rem);
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    margin-top: 6px;
+  }
+
+  .op-btn {
+    border: none;
+    border-radius: 4px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s ease;
+    min-height: 0;
+  }
+
+  .op-btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-plus {
+    background: linear-gradient(180deg, #93c5fd 0%, #60a5fa 100%);
+    color: #0f172a;
+    font-size: 1.45rem;
+  }
+
+  .btn-minus {
+    background: linear-gradient(180deg, #fca5a5 0%, #f87171 100%);
+    color: #1f0909;
+    font-size: 1.55rem;
+  }
+
+  .btn-clear {
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    font-size: 1.25rem;
+  }
+
+  .keypad-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    min-height: 0;
+  }
+
+  .key-btn {
+    height: 100%;
+    min-height: 0;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+    color: #0f172a;
+    font-size: clamp(1rem, 3.6vw, 1.25rem);
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .key-btn::before,
+  .key-btn::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    pointer-events: none;
+  }
+
+  .key-btn::before {
+    top: 0;
+    left: 0;
+    border-width: 6px 6px 0 0;
+    border-color: rgba(15, 23, 42, 0.24) transparent transparent transparent;
+  }
+
+  .key-btn::after {
+    bottom: 0;
+    right: 0;
+    border-width: 0 0 6px 6px;
+    border-color: transparent transparent rgba(15, 23, 42, 0.24) transparent;
+  }
+
+  .key-btn:active {
+    transform: translateY(1px);
+    background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+  }
+
+  .key-btn.util {
+    font-size: clamp(0.85rem, 3vw, 1rem);
+    font-weight: 800;
+  }
+
+  .key-btn.half-btn {
+    background: linear-gradient(180deg, #fca5a5 0%, #f87171 100%);
+    border-color: #ef4444;
+    color: #1f0909;
+    font-weight: 900;
+  }
+
+  .key-btn.sub-preset {
+    background: linear-gradient(180deg, #fca5a5 0%, #f87171 100%);
+    border-color: #ef4444;
+    color: #1f0909;
+    font-size: clamp(0.78rem, 2.7vw, 0.95rem);
+    font-weight: 800;
+  }
+
+  .key-btn.icon-tile {
+    font-size: 1.25rem;
+  }
+
+  .key-btn.yugi-menu-btn {
+    padding: 2px 6px;
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  }
+
+  .yugi-emblem {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #1e293b;
+  }
+
+  .yugi-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+    color: #3b0764;
+    font-size: 0.85rem;
+    font-weight: 900;
+    border: 1px solid #92400e;
+  }
+
+  .bottom-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) 2fr;
+    gap: 5px;
+    min-height: 0;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.84);
+    backdrop-filter: blur(4px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 420px;
+    max-height: 88dvh;
+    background: #0b1633;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1e3a8a;
+    padding-bottom: 8px;
+  }
+
+  .modal-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #38bdf8;
+    letter-spacing: 0.5px;
+  }
+
+  .modal-close {
+    background: #172554;
+    border: 1px solid #3b82f6;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .menu-action-btn {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 7px;
+    border: 1px solid #334155;
+    background: #132247;
+    color: #f8fafc;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .menu-action-btn:active {
+    background: #1d356e;
+  }
+
+  .menu-action-btn.primary {
+    border-color: #38bdf8;
+    background: #0c335e;
+    color: #7dd3fc;
+  }
+
+  .menu-action-btn.danger {
+    border-color: #ef4444;
+    background: #3b111a;
+    color: #fca5a5;
+  }
+
+  .player-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .p-tab {
+    padding: 7px 4px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background: #132040;
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .p-tab.active {
+    border-color: #ffffff;
+    color: #ffffff;
+    background: #1e3a8a;
+  }
+
+  .edit-name-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .edit-name-row input {
+    flex: 1;
+    background: #060d21;
+    border: 1px solid #3b82f6;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    max-height: 46dvh;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .preset-card {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid #334155;
+    cursor: pointer;
+    background: #090f1d;
+  }
+
+  .preset-card.active {
+    border-color: #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  }
+
+  .preset-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preset-label {
+    position: absolute;
+    bottom: 0;
+    inset-x: 0;
+    background: rgba(0, 0, 0, 0.78);
+    color: #f8fafc;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 2px;
+  }
+
+  .upload-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 10px;
+    border-radius: 7px;
+    border: 1px dashed #38bdf8;
+    background: #091d3a;
+    color: #7dd3fc;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .log-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 55dvh;
+    overflow-y: auto;
+  }
+
+  .log-row {
+    background: #071026;
+    border-left: 3px solid #38bdf8;
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .toast-banner {
+    position: fixed;
+    top: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid #38bdf8;
+    color: #e0f2fe;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+  }
+
+  .rng-modal-box {
+    max-width: 320px;
+    text-align: center;
+    align-items: center;
+    border: 1.5px solid #38bdf8;
+    background: radial-gradient(circle at 50% 25%, #13285c 0%, #09132e 100%);
+  }
+
+  .rng-stage {
+    width: 150px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 6px auto 2px;
+    perspective: 700px;
+  }
+
+  .coin-disc {
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    border: 5px solid #fde047;
+    box-shadow:
+      0 0 0 3px #92400e,
+      0 10px 24px rgba(0, 0, 0, 0.65),
+      inset 0 4px 10px rgba(255, 255, 255, 0.55);
+    transition: transform 0.2s ease;
+  }
+
+  .coin-disc.heads {
+    background: radial-gradient(circle at 32% 28%, #fef08a 0%, #f59e0b 65%, #b45309 100%);
+    color: #451a03;
+  }
+
+  .coin-disc.tails {
+    background: radial-gradient(circle at 32% 28%, #e2e8f0 0%, #94a3b8 65%, #475569 100%);
+    border-color: #f8fafc;
+    box-shadow:
+      0 0 0 3px #1e293b,
+      0 10px 24px rgba(0, 0, 0, 0.65),
+      inset 0 4px 10px rgba(255, 255, 255, 0.65);
+    color: #0f172a;
+  }
+
+  .coin-disc.spinning {
+    animation: coinFlipAnim 0.48s cubic-bezier(0.25, 0.8, 0.3, 1);
+  }
+
+  @keyframes coinFlipAnim {
+    0% { transform: rotateY(0deg) scale(0.85); }
+    50% { transform: rotateY(540deg) scale(1.14); }
+    100% { transform: rotateY(1080deg) scale(1); }
+  }
+
+  .coin-face-icon {
+    font-size: 2.35rem;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .coin-face-code {
+    font-size: 0.82rem;
+    letter-spacing: 1.5px;
+    font-weight: 900;
+  }
+
+  .dice-cube {
+    width: 112px;
+    height: 112px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 75%, #cbd5e1 100%);
+    border: 3px solid #94a3b8;
+    box-shadow:
+      0 12px 26px rgba(0, 0, 0, 0.7),
+      inset 0 3px 6px rgba(255, 255, 255, 0.9),
+      inset 0 -4px 8px rgba(15, 23, 42, 0.2);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 14px;
+    gap: 6px;
+    place-items: center;
+  }
+
+  .dice-cube.rolling {
+    animation: diceRollAnim 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes diceRollAnim {
+    0% { transform: rotate(0deg) scale(0.8); }
+    35% { transform: rotate(-18deg) scale(1.12); }
+    70% { transform: rotate(14deg) scale(1.06); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  .pip {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #0f172a;
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+  }
+
+  .pip.on {
+    opacity: 1;
+  }
+
+  .pip.red {
+    background: #dc2626;
+    width: 22px;
+    height: 22px;
+  }
+
+  .rng-result-label {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #f8fafc;
+    letter-spacing: 0.6px;
+  }
+
+  .rng-sub-label {
+    font-size: 0.78rem;
+    color: #93c5fd;
+  }
+
+  .rng-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .rng-btn {
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid #38bdf8;
+    background: #0c335e;
+    color: #e0f2fe;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .rng-btn:active {
+    transform: translateY(1px);
+  }
+
+  .rng-btn.close {
+    border-color: #475569;
+    background: #1e293b;
+    color: #cbd5e1;
+  }
+</style>
+</head>
+<body>
+
+<svg class="circuit-bg" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M20 80 H110 L145 115 V210" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="20" cy="80" r="4" fill="#38bdf8"/>
+  <circle cx="145" cy="210" r="4" fill="#38bdf8"/>
+  <path d="M380 140 H295 L265 170 V260" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="380" cy="140" r="4" fill="#38bdf8"/>
+  <circle cx="265" cy="260" r="4" fill="#38bdf8"/>
+  <path d="M35 640 H125 L155 610 V520" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="35" cy="640" r="4" fill="#38bdf8"/>
+  <circle cx="155" cy="520" r="4" fill="#38bdf8"/>
+  <path d="M365 710 H280 L250 680 V560" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="365" cy="710" r="4" fill="#38bdf8"/>
+  <circle cx="250" cy="560" r="4" fill="#38bdf8"/>
+</svg>
+
+<div class="toast-banner" id="toast"></div>
+
+<header>
+  <div style="display:flex; align-items:center; gap:8px; justify-self:start;">
+    <button class="top-btn left" onclick="openModal('log-modal')">LOG</button>
+    <button class="top-btn" id="sound-toggle-btn" onclick="toggleSound()" title="Bật/tắt âm thanh Duel Pro">🔊 SFX</button>
+  </div>
+  <div id="match-timer" onclick="toggleTimer()" title="Chạm để tạm dừng/chạy đồng hồ">40:46</div>
+  <button class="top-btn right" onclick="undoAction()">&#8630; UNDO</button>
+</header>
+
+<main class="players-grid" id="players-grid"></main>
+
+<section class="keypad-area">
+  <div class="calc-top-bar">
+    <div class="input-screen" id="input-screen">
+      <span class="input-target-label" id="target-name">Player 4</span>
+      <span class="input-val" id="input-val">0</span>
+    </div>
+    <button class="op-btn btn-plus" onclick="applyOp('add')" title="Cộng LP">+</button>
+    <button class="op-btn btn-minus" onclick="applyOp('sub')" title="Trừ LP">&minus;</button>
+    <button class="op-btn btn-clear" onclick="clearInput()" title="Xóa số">C</button>
+  </div>
+
+  <div class="keypad-row">
+    <button class="key-btn" onclick="appendDigit('1')">1</button>
+    <button class="key-btn" onclick="appendDigit('2')">2</button>
+    <button class="key-btn" onclick="appendDigit('3')">3</button>
+    <button class="key-btn util half-btn" onclick="halfLP()">&#189;</button>
+    <button class="key-btn util" onclick="resetMatch()">New</button>
+  </div>
+
+  <div class="keypad-row">
+    <button class="key-btn" onclick="appendDigit('4')">4</button>
+    <button class="key-btn" onclick="appendDigit('5')">5</button>
+    <button class="key-btn" onclick="appendDigit('6')">6</button>
+    <button class="key-btn icon-tile" onclick="rollDice()" title="Đổ xúc xắc">🎲</button>
+    <button class="key-btn icon-tile" onclick="flipCoin()" title="Tung đồng xu">🪙</button>
+  </div>
+
+  <div class="keypad-row">
+    <button class="key-btn" onclick="appendDigit('7')">7</button>
+    <button class="key-btn" onclick="appendDigit('8')">8</button>
+    <button class="key-btn" onclick="appendDigit('9')">9</button>
+    <button class="key-btn sub-preset" onclick="quickSubLP(500)">-500</button>
+    <button class="key-btn sub-preset" onclick="quickSubLP(1000)">-1000</button>
+  </div>
+
+  <div class="bottom-row">
+    <button class="key-btn" onclick="appendDigit('0')">0</button>
+    <button class="key-btn" onclick="appendDigit('00')">00</button>
+    <button class="key-btn" onclick="appendDigit('000')">000</button>
+    <button class="key-btn yugi-menu-btn" onclick="openMenuModal()" title="Menu điều khiển">
+      <span class="yugi-emblem"><span class="yugi-badge">⚔</span>MENU</span>
+    </button>
+  </div>
+</section>
+
+<!-- Main Menu Modal -->
+<div class="modal-overlay" id="menu-modal" onclick="closeOnBackdrop(event, 'menu-modal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">MENU ĐIỀU KHIỂN</span>
+      <button class="modal-close" onclick="closeModal('menu-modal')">&times;</button>
+    </div>
+    <div class="menu-list">
+      <button class="menu-action-btn primary" onclick="openWallpaperModal()">
+        <span>🖼️ Đổi ảnh nền cho từng Player</span>
+        <span>&rsaquo;</span>
+      </button>
+      <button class="menu-action-btn" onclick="otkLP(); closeModal('menu-modal');">
+        <span>💀 OTK Player đang chọn (LP = 0)</span>
+        <span>OTK</span>
+      </button>
+      <button class="menu-action-btn" onclick="doubleLP(); closeModal('menu-modal');">
+        <span>✨ Nhân đôi LP Player đang chọn</span>
+        <span>&times;2</span>
+      </button>
+      <button class="menu-action-btn" onclick="toggleSound(); renderMenuSoundLabel();">
+        <span>🔊 Âm thanh hiệu ứng (Duel Pro SFX)</span>
+        <span id="menu-sound-state">BẬT</span>
+      </button>
+      <button class="menu-action-btn" onclick="testDuelProSound()">
+        <span>🎵 Nghe thử chuỗi âm thanh Duel Pro</span>
+        <span>TEST</span>
+      </button>
+      <button class="menu-action-btn" onclick="setStartingLP(8000)">
+        <span>⚡ Đặt lại LP chuẩn 8,000 cho tất cả</span>
+        <span>8000</span>
+      </button>
+      <button class="menu-action-btn" onclick="setStartingLP(4000)">
+        <span>🔥 Đặt LP Speed Duel 4,000 cho tất cả</span>
+        <span>4000</span>
+      </button>
+      <button class="menu-action-btn" onclick="resetTimer()">
+        <span>⏱️ Đặt lại đồng hồ trận đấu về 00:00</span>
+        <span>00:00</span>
+      </button>
+      <button class="menu-action-btn danger" onclick="resetMatch(); closeModal('menu-modal');">
+        <span>🔄 Reset toàn bộ trận đấu</span>
+        <span>Reset</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Player Wallpaper & Name Modal -->
+<div class="modal-overlay" id="wallpaper-modal" onclick="closeOnBackdrop(event, 'wallpaper-modal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">ĐỔI ẢNH NỀN PLAYER</span>
+      <button class="modal-close" onclick="closeModal('wallpaper-modal')">&times;</button>
+    </div>
+
+    <div class="player-tabs" id="wallpaper-player-tabs">
+      <button class="p-tab" onclick="selectWallpaperSlot(0)">Player 1</button>
+      <button class="p-tab" onclick="selectWallpaperSlot(1)">Player 2</button>
+      <button class="p-tab" onclick="selectWallpaperSlot(2)">Player 3</button>
+      <button class="p-tab active" onclick="selectWallpaperSlot(3)">Player 4</button>
+    </div>
+
+    <div class="edit-name-row">
+      <input type="text" id="slot-name-input" maxlength="18" placeholder="Tên người chơi..." oninput="updateSlotName(this.value)">
+    </div>
+
+    <label class="upload-btn" for="custom-img-file">
+      📁 Chọn ảnh từ máy / thư viện cho Player này
+    </label>
+    <input type="file" id="custom-img-file" accept="image/*" style="display:none;" onchange="handleCustomImageUpload(event)">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span style="font-size:0.78rem; color:#93c5fd; font-weight:700;">20 ảnh trong thư mục image/:</span>
+      <button type="button" onclick="renameSelectedPreset()" style="background:#1e3a8a; border:1px solid #38bdf8; color:#e0f2fe; font-size:0.74rem; font-weight:700; padding:4px 8px; border-radius:5px; cursor:pointer;">✏️ Đổi tên nhãn ảnh</button>
+    </div>
+    <div class="preset-grid" id="preset-grid"></div>
+  </div>
+</div>
+
+<!-- Match Log Modal -->
+<div class="modal-overlay" id="log-modal" onclick="closeOnBackdrop(event, 'log-modal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">NHẬT KÝ TRẬN ĐẤU (LOG)</span>
+      <button class="modal-close" onclick="closeModal('log-modal')">&times;</button>
+    </div>
+    <div class="log-entries" id="log-entries"></div>
+  </div>
+</div>
+
+<!-- Coin & Dice Visual Modal -->
+<div class="modal-overlay" id="rng-modal" onclick="closeOnBackdrop(event, 'rng-modal')">
+  <div class="modal-box rng-modal-box">
+    <div class="modal-head" style="width:100%;">
+      <span class="modal-title" id="rng-modal-title">TUNG ĐỒNG XU</span>
+      <button class="modal-close" onclick="closeModal('rng-modal')">&times;</button>
+    </div>
+    <div class="rng-stage" id="rng-stage"></div>
+    <div class="rng-result-label" id="rng-result-label">HEADS (NGỬA)</div>
+    <div class="rng-sub-label" id="rng-sub-label">Chạm nút bên dưới để tung lại hoặc đóng</div>
+    <div class="rng-actions">
+      <button class="rng-btn" id="rng-reroll-btn" onclick="rerollRng()">🔄 Tung lại</button>
+      <button class="rng-btn close" onclick="closeModal('rng-modal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PRESETS = [
+    { id: "p01", label: "01. Armed Dragon", path: "image/preset_01_seraph.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%231d4ed8'/%3E%3Cstop offset='100%' stop-color='%23facc15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g1)'/%3E%3Cpolygon points='150,40 235,150 150,260 65,150' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='46' fill='%2338bdf8' opacity='0.32'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p02", label: "02. Stardust Dragon", path: "image/preset_02_dragon.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%230f172a'/%3E%3Cstop offset='100%' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g2)'/%3E%3Ccircle cx='150' cy='150' r='92' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.7'/%3E%3Cpolygon points='150,65 222,195 78,195' fill='none' stroke='%23f97316' stroke-width='4' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p03", label: "03. Red-Eyes", path: "image/preset_03_toad.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g3' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%237f1d1d'/%3E%3Cstop offset='100%' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g3)'/%3E%3Crect x='72' y='72' width='156' height='156' rx='18' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='52' fill='none' stroke='%23ef4444' stroke-width='5' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p04", label: "04. Supreme King", path: "image/preset_04_zarc.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g4' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%233b0764'/%3E%3Cstop offset='100%' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g4)'/%3E%3Cpath d='M75 185 L150 62 L225 185 Z' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='155' r='42' fill='%23ec4899' opacity='0.3'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p05", label: "05. Cyberdark", path: "image/preset_05_cyber.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g5' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%23042f2e'/%3E%3Cstop offset='100%' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g5)'/%3E%3Cpolygon points='150,40 235,150 150,260 65,150' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='46' fill='%2322c55e' opacity='0.32'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p06", label: "06. Ra", path: "image/preset_06_dark.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g6' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%2318181b'/%3E%3Cstop offset='100%' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g6)'/%3E%3Ccircle cx='150' cy='150' r='92' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.7'/%3E%3Cpolygon points='150,65 222,195 78,195' fill='none' stroke='%23f43f5e' stroke-width='4' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p07", label: "07. Dark Magician", path: "image/preset_07_solar.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g7' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%237c2d12'/%3E%3Cstop offset='100%' stop-color='%23fbbf24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g7)'/%3E%3Crect x='72' y='72' width='156' height='156' rx='18' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='52' fill='none' stroke='%23ea580c' stroke-width='5' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p08", label: "08. Blue-Eyes", path: "image/preset_08_frost.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g8' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%230c4a6e'/%3E%3Cstop offset='100%' stop-color='%23bae6fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g8)'/%3E%3Cpath d='M75 185 L150 62 L225 185 Z' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='155' r='42' fill='%230ea5e9' opacity='0.3'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p09", label: "09. Elemental HERO", path: "image/preset_09_emerald.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g9' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%23064e3b'/%3E%3Cstop offset='100%' stop-color='%236ee7b7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g9)'/%3E%3Cpolygon points='150,40 235,150 150,260 65,150' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='46' fill='%2310b981' opacity='0.32'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p10", label: "10. Masked HERO", path: "image/preset_10_crimson.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g10' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%234c0519'/%3E%3Cstop offset='100%' stop-color='%23fb7185'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g10)'/%3E%3Ccircle cx='150' cy='150' r='92' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.7'/%3E%3Cpolygon points='150,65 222,195 78,195' fill='none' stroke='%23e11d48' stroke-width='4' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p11", label: "11. Yubel", path: "image/preset_11_astral.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g11' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%231e1b4b'/%3E%3Cstop offset='100%' stop-color='%23a5b4fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g11)'/%3E%3Crect x='72' y='72' width='156' height='156' rx='18' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='52' fill='none' stroke='%236366f1' stroke-width='5' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p12", label: "12. Destiny HERO", path: "image/preset_12_gold.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g12' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%23422006'/%3E%3Cstop offset='100%' stop-color='%23fde047'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g12)'/%3E%3Cpath d='M75 185 L150 62 L225 185 Z' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='155' r='42' fill='%23ca8a04' opacity='0.3'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p13", label: "13. Red Demon", path: "image/preset_13_venom.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g13' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%2314532d'/%3E%3Cstop offset='100%' stop-color='%23a3e635'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g13)'/%3E%3Cpolygon points='150,40 235,150 150,260 65,150' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='46' fill='%2365a30d' opacity='0.32'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p14", label: "14. Malicious Bane", path: "image/preset_14_void.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g14' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%2309090b'/%3E%3Cstop offset='100%' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g14)'/%3E%3Ccircle cx='150' cy='150' r='92' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.7'/%3E%3Cpolygon points='150,65 222,195 78,195' fill='none' stroke='%23c084fc' stroke-width='4' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p15", label: "15. Lord", path: "image/preset_15_magma.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g15' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%23450a0a'/%3E%3Cstop offset='100%' stop-color='%23fdba74'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g15)'/%3E%3Crect x='72' y='72' width='156' height='156' rx='18' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='52' fill='none' stroke='%23dc2626' stroke-width='5' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p16", label: "16. Yubel", path: "image/preset_16_ocean.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g16' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%23083344'/%3E%3Cstop offset='100%' stop-color='%2367e8f9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g16)'/%3E%3Cpath d='M75 185 L150 62 L225 185 Z' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='155' r='42' fill='%230891b2' opacity='0.3'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p17", label: "17. Crimson Dragon", path: "image/preset_17_rose.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g17' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%23500724'/%3E%3Cstop offset='100%' stop-color='%23f9a8d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g17)'/%3E%3Cpolygon points='150,40 235,150 150,260 65,150' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='46' fill='%23db2777' opacity='0.32'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p18", label: "18. Uria", path: "image/preset_18_storm.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g18' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%231e293b'/%3E%3Cstop offset='100%' stop-color='%23facc15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g18)'/%3E%3Ccircle cx='150' cy='150' r='92' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.7'/%3E%3Cpolygon points='150,65 222,195 78,195' fill='none' stroke='%2364748b' stroke-width='4' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p19", label: "19. Hamon", path: "image/preset_19_jade.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g19' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%23134e4a'/%3E%3Cstop offset='100%' stop-color='%235eead4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g19)'/%3E%3Crect x='72' y='72' width='156' height='156' rx='18' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='150' r='52' fill='none' stroke='%2314b8a6' stroke-width='5' opacity='0.8'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" },
+    { id: "p20", label: "20. Raviel", path: "image/preset_20_nova.png", fallback: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g20' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%23312e81'/%3E%3Cstop offset='100%' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g20)'/%3E%3Cpath d='M75 185 L150 62 L225 185 Z' fill='none' stroke='%23ffffff' stroke-width='4' opacity='0.72'/%3E%3Ccircle cx='150' cy='155' r='42' fill='%23818cf8' opacity='0.3'/%3E%3Ccircle cx='128' cy='134' r='7' fill='%23ffffff'/%3E%3Ccircle cx='172' cy='134' r='7' fill='%23ffffff'/%3E%3C/svg%3E" }
+  ];
+
+  const COLORS = [
+    '#2979ff',
+    '#ff1744',
+    '#ff9100',
+    '#00c853',
+    '#00e5ff',
+    '#d500f9',
+    '#ffd600',
+    '#ff4081'
+  ];
+
+  const DEFAULT_STATE = {
+    selectedPlayer: 3,
+    soundEnabled: true,
+    wallpaperSlot: 3,
+    inputStr: '',
+    secondsElapsed: 40 * 60 + 46,
+    timerRunning: true,
+    players: [
+      { name: 'Player 1', lp: 8000, maxLp: 8000, bg: PRESETS[0].path, fallbackBg: PRESETS[0].fallback, color: COLORS[0] },
+      { name: 'Player 2', lp: 8000, maxLp: 8000, bg: PRESETS[1].path, fallbackBg: PRESETS[1].fallback, color: COLORS[1] },
+      { name: 'Player 3', lp: 8000, maxLp: 8000, bg: PRESETS[2].path, fallbackBg: PRESETS[2].fallback, color: COLORS[2] },
+      { name: 'Player 4', lp: 8000, maxLp: 8000, bg: PRESETS[3].path, fallbackBg: PRESETS[3].fallback, color: COLORS[3] }
+    ],
+    undoStack: [],
+    logs: ['Trận đấu khởi tạo (8000 LP)']
+  };
+
+  let audioCtx = null;
+  function ensureAudioCtx() {
+    if (state.soundEnabled === false) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, type, duration, delay = 0, gainPeak = 0.14, freqEnd = null) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const start = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    if (freqEnd !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(gainPeak, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.02);
+  }
+
+  const SFX = {
+    key(digit) {
+      const pitchBoost = (parseInt(digit, 10) || 0) * 18;
+      playTone(540 + pitchBoost, 'triangle', 0.065, 0, 0.09, 720 + pitchBoost);
+    },
+    clear() {
+      playTone(360, 'sawtooth', 0.09, 0, 0.08, 190);
+    },
+    selectPlayer(idx) {
+      const base = [523.25, 587.33, 659.25, 783.99][idx % 4] || 587.33;
+      playTone(base, 'sine', 0.08, 0, 0.11, base * 1.25);
+    },
+    colorShift(step) {
+      const base = 480 + (step % 8) * 55;
+      playTone(base, 'triangle', 0.075, 0, 0.11, base * 1.18);
+    },
+    lpGain() {
+      playTone(523.25, 'triangle', 0.11, 0, 0.13);
+      playTone(659.25, 'triangle', 0.11, 0.075, 0.14);
+      playTone(783.99, 'triangle', 0.14, 0.15, 0.15);
+      playTone(1046.5, 'sine', 0.22, 0.23, 0.16);
+    },
+    lpDamage(isHeavy = false) {
+      playTone(isHeavy ? 210 : 280, 'sawtooth', isHeavy ? 0.24 : 0.15, 0, isHeavy ? 0.18 : 0.13, 68);
+      playTone(135, 'square', isHeavy ? 0.26 : 0.16, 0.04, 0.11, 48);
+    },
+    otk() {
+      playTone(440, 'sawtooth', 0.14, 0, 0.16, 220);
+      playTone(330, 'sawtooth', 0.16, 0.11, 0.16, 140);
+      playTone(196, 'square', 0.34, 0.24, 0.17, 55);
+    },
+    dice() {
+      for (let i = 0; i < 6; i++) {
+        playTone(420 + ((i * 97) % 340), 'square', 0.045, i * 0.055, 0.08);
+      }
+      playTone(880, 'triangle', 0.14, 0.35, 0.13);
+    },
+    coin() {
+      playTone(1180, 'sine', 0.07, 0, 0.1, 1560);
+      playTone(1320, 'sine', 0.07, 0.08, 0.1, 1760);
+      playTone(1975.5, 'triangle', 0.24, 0.17, 0.15);
+    },
+    undo() {
+      playTone(620, 'triangle', 0.09, 0, 0.1, 410);
+    },
+    reset() {
+      playTone(392, 'triangle', 0.1, 0, 0.11);
+      playTone(523.25, 'triangle', 0.12, 0.08, 0.12);
+      playTone(659.25, 'triangle', 0.16, 0.16, 0.12);
+    }
+  };
+
+  function renderSoundControls() {
+    const enabled = state.soundEnabled !== false;
+    const btn = document.getElementById('sound-toggle-btn');
+    if (btn) {
+      btn.textContent = enabled ? '🔊 SFX' : '🔇 MUTE';
+      btn.style.opacity = enabled ? '1' : '0.6';
+    }
+    const menuState = document.getElementById('menu-sound-state');
+    if (menuState) {
+      menuState.textContent = enabled ? 'BẬT' : 'TẮT';
+    }
+  }
+
+  function renderMenuSoundLabel() {
+    renderSoundControls();
+  }
+
+  function toggleSound() {
+    state.soundEnabled = !(state.soundEnabled !== false);
+    saveState();
+    renderSoundControls();
+    if (state.soundEnabled) {
+      SFX.coin();
+      showToast('🔊 Đã bật âm thanh Duel Pro');
+    } else {
+      showToast('🔇 Đã tắt âm thanh');
+    }
+  }
+
+  function testDuelProSound() {
+    state.soundEnabled = true;
+    renderSoundControls();
+    SFX.lpGain();
+    setTimeout(() => SFX.lpDamage(true), 520);
+    showToast('🎵 Đang phát âm thanh mẫu Duel Pro');
+  }
+
+  let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let toastTimeout = null;
+
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem('duel_disk_img_layout_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('duel_disk_img_layout_v1', JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function renderTimer() {
+    const el = document.getElementById('match-timer');
+    el.textContent = formatTime(state.secondsElapsed);
+    el.classList.toggle('paused', !state.timerRunning);
+  }
+
+  setInterval(() => {
+    if (state.timerRunning) {
+      state.secondsElapsed++;
+      renderTimer();
+      if (state.secondsElapsed % 10 === 0) saveState();
+    }
+  }, 1000);
+
+  function toggleTimer() {
+    state.timerRunning = !state.timerRunning;
+    renderTimer();
+    showToast(state.timerRunning ? 'Đồng hồ đang chạy' : 'Đã tạm dừng đồng hồ');
+    saveState();
+  }
+
+  function resetTimer() {
+    state.secondsElapsed = 0;
+    state.timerRunning = true;
+    renderTimer();
+    showToast('Đã đặt đồng hồ về 00:00');
+    saveState();
+  }
+
+  function cyclePlayerColor(event, idx) {
+    if (event) event.stopPropagation();
+    const p = state.players[idx];
+    const curIdx = COLORS.indexOf(p.color);
+    const nextIdx = (curIdx + 1) % COLORS.length;
+    p.color = COLORS[nextIdx];
+    SFX.colorShift(nextIdx);
+    showToast(`${p.name}: đổi màu hình thoi & thanh LP`);
+    renderGrid();
+    saveState();
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('players-grid');
+    grid.innerHTML = '';
+
+    state.players.forEach((p, idx) => {
+      const isSelected = state.selectedPlayer === idx;
+      const isDefeated = p.lp <= 0;
+      const pct = Math.max(0, Math.min(100, (p.lp / Math.max(1, p.maxLp)) * 100));
+
+      const slot = document.createElement('div');
+      slot.className = `player-slot ${isSelected ? 'selected' : ''} ${isDefeated ? 'defeated' : ''}`;
+      slot.style.setProperty('--tile-color', p.color);
+      slot.onclick = () => selectPlayer(idx);
+
+      slot.innerHTML = `
+        <div class="lp-bar-track" title="Thanh LP của ${escapeHtml(p.name)}">
+          <div class="lp-bar-fill" style="height:${pct}%"></div>
+        </div>
+        <div class="player-tile">
+          <img class="player-bg" src="${p.bg}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;}" data-fb="${p.fallbackBg || PRESETS[idx].fallback}" alt="${escapeHtml(p.name)}">
+          <div class="player-vignette"></div>
+          <div class="defeated-stamp">DEFEATED</div>
+          <div class="tile-top">
+            <span class="tile-name">${escapeHtml(p.name)}</span>
+          </div>
+          <div class="tile-bottom">
+            <div class="lp-info-row">
+              <button type="button" class="diamond-toggle" title="Đổi màu hình thoi và thanh LP của ${escapeHtml(p.name)}" aria-label="Đổi màu ${escapeHtml(p.name)}" onclick="cyclePlayerColor(event, ${idx})"></button>
+              <div class="lp-readout-wrap">
+                <div class="lp-number">${p.lp}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      grid.appendChild(slot);
+    });
+
+    const activeP = state.players[state.selectedPlayer];
+    document.getElementById('target-name').textContent = activeP.name;
+    document.getElementById('input-screen').style.setProperty('--active-border', activeP.color);
+    document.getElementById('input-val').textContent = state.inputStr || '0';
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function selectPlayer(idx) {
+    state.selectedPlayer = idx;
+    SFX.selectPlayer(idx);
+    renderGrid();
+    saveState();
+  }
+
+  function appendDigit(d) {
+    if (state.inputStr.length >= 6) return;
+    SFX.key(d);
+    if (state.inputStr === '' && (d === '0' || d === '00' || d === '000')) return;
+    state.inputStr += d;
+    renderGrid();
+  }
+
+  function clearInput() {
+    state.inputStr = '';
+    SFX.clear();
+    renderGrid();
+  }
+
+  function pushUndo() {
+    state.undoStack.push(JSON.stringify(state.players.map(p => p.lp)));
+    if (state.undoStack.length > 25) state.undoStack.shift();
+  }
+
+  function undoAction() {
+    if (state.undoStack.length === 0) {
+      showToast('Không còn thao tác để hoàn tác');
+      return;
+    }
+    const prev = JSON.parse(state.undoStack.pop());
+    prev.forEach((lp, i) => { state.players[i].lp = lp; });
+    SFX.undo();
+    addLog('Hoàn tác LP trước đó');
+    showToast('Đã hoàn tác');
+    renderGrid();
+    saveState();
+  }
+
+  function applyOp(type) {
+    const val = parseInt(state.inputStr || '0', 10);
+    if (!val) return;
+    pushUndo();
+    const p = state.players[state.selectedPlayer];
+    const oldLp = p.lp;
+    p.lp = type === 'add' ? oldLp + val : Math.max(0, oldLp - val);
+    if (type === 'add') {
+      SFX.lpGain();
+    } else if (p.lp === 0) {
+      SFX.otk();
+    } else {
+      SFX.lpDamage(val >= 2000);
+    }
+    state.inputStr = '';
+    const sign = type === 'add' ? '+' : '-';
+    addLog(`${p.name}: ${oldLp} ${sign}${val} → ${p.lp}`);
+    renderGrid();
+    saveState();
+  }
+
+  function quickSubLP(amount) {
+    pushUndo();
+    const p = state.players[state.selectedPlayer];
+    const oldLp = p.lp;
+    p.lp = Math.max(0, oldLp - amount);
+    if (p.lp === 0) SFX.otk(); else SFX.lpDamage(amount >= 2000);
+    addLog(`${p.name}: ${oldLp} -${amount} → ${p.lp}`);
+    renderGrid();
+    saveState();
+  }
+
+  function halfLP() {
+    pushUndo();
+    const p = state.players[state.selectedPlayer];
+    const oldLp = p.lp;
+    p.lp = Math.ceil(oldLp / 2);
+    if (p.lp === 0) SFX.otk(); else SFX.lpDamage(false);
+    addLog(`${p.name}: 1/2 LP (${oldLp} → ${p.lp})`);
+    renderGrid();
+    saveState();
+  }
+
+  function doubleLP() {
+    pushUndo();
+    const p = state.players[state.selectedPlayer];
+    const oldLp = p.lp;
+    p.lp = oldLp * 2;
+    SFX.lpGain();
+    addLog(`${p.name}: x2 LP (${oldLp} → ${p.lp})`);
+    renderGrid();
+    saveState();
+  }
+
+  function otkLP() {
+    pushUndo();
+    const p = state.players[state.selectedPlayer];
+    const oldLp = p.lp;
+    p.lp = 0;
+    SFX.otk();
+    addLog(`${p.name}: OTK (${oldLp} → 0)`);
+    renderGrid();
+    saveState();
+  }
+
+  function setStartingLP(lp) {
+    pushUndo();
+    state.players.forEach(p => {
+      p.lp = lp;
+      p.maxLp = lp;
+    });
+    SFX.lpGain();
+    addLog(`Đặt LP tất cả người chơi = ${lp}`);
+    showToast(`Đã đặt ${lp} LP`);
+    renderGrid();
+    saveState();
+  }
+
+  function resetMatch() {
+    pushUndo();
+    state.players.forEach(p => {
+      p.lp = 8000;
+      p.maxLp = 8000;
+    });
+    state.inputStr = '';
+    SFX.reset();
+    addLog('Reset trận đấu về 8000 LP');
+    showToast('Đã reset trận đấu');
+    renderGrid();
+    saveState();
+  }
+
+  let lastRngMode = 'coin';
+
+  function rerollRng() {
+    if (lastRngMode === 'dice') {
+      rollDice();
+    } else {
+      flipCoin();
+    }
+  }
+
+  function flipCoin() {
+    lastRngMode = 'coin';
+    SFX.coin();
+    const isHeads = Math.random() < 0.5;
+    const res = isHeads ? 'HEADS (Ngửa)' : 'TAILS (Sấp)';
+    addLog(`Tung đồng xu: ${res}`);
+    saveState();
+
+    document.getElementById('rng-modal-title').textContent = '🪙 KẾT QUẢ ĐỒNG XU';
+    document.getElementById('rng-reroll-btn').textContent = '🪙 Tung lại';
+    document.getElementById('rng-result-label').textContent = isHeads ? 'HEADS — MẶT NGỬA' : 'TAILS — MẶT SẤP';
+    document.getElementById('rng-sub-label').textContent = isHeads ? 'Mặt vàng (Ngửa)' : 'Mặt bạc (Sấp)';
+
+    const stage = document.getElementById('rng-stage');
+    stage.innerHTML = `
+      <div class="coin-disc ${isHeads ? 'heads' : 'tails'} spinning">
+        <div class="coin-face-icon">${isHeads ? '👑' : '🛡️'}</div>
+        <div class="coin-face-code">${isHeads ? 'HEADS' : 'TAILS'}</div>
+      </div>
+    `;
+    openModal('rng-modal');
+  }
+
+  function rollDice() {
+    lastRngMode = 'dice';
+    SFX.dice();
+    const val = Math.floor(Math.random() * 6) + 1;
+    addLog(`Đổ xúc xắc: ${val}`);
+    saveState();
+
+    const pipMap = {
+      1: [4],
+      2: [2, 6],
+      3: [2, 4, 6],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+    const active = pipMap[val] || [4];
+    let pipsHtml = '';
+    for (let i = 0; i < 9; i++) {
+      const isOn = active.includes(i);
+      const isRed = (val === 1 || val === 4) && isOn;
+      pipsHtml += `<span class="pip ${isOn ? 'on' : ''} ${isRed ? 'red' : ''}"></span>`;
+    }
+
+    document.getElementById('rng-modal-title').textContent = '🎲 KẾT QUẢ XÚC XẮC';
+    document.getElementById('rng-reroll-btn').textContent = '🎲 Đổ lại';
+    document.getElementById('rng-result-label').textContent = `SỐ ${val}`;
+    document.getElementById('rng-sub-label').textContent = `Xúc xắc 6 mặt ra ${val} nút`;
+
+    const stage = document.getElementById('rng-stage');
+    stage.innerHTML = `<div class="dice-cube rolling">${pipsHtml}</div>`;
+    openModal('rng-modal');
+  }
+
+  function addLog(text) {
+    const t = formatTime(state.secondsElapsed);
+    state.logs.unshift(`[${t}] ${text}`);
+    if (state.logs.length > 60) state.logs.pop();
+  }
+
+  function openModal(id) {
+    if (id === 'log-modal') {
+      const box = document.getElementById('log-entries');
+      box.innerHTML = state.logs.length
+        ? state.logs.map(item => `<div class="log-row"><span>${escapeHtml(item)}</span></div>`).join('')
+        : '<div style="color:#94a3b8; text-align:center;">Chưa có log</div>';
+    }
+    document.getElementById(id).classList.add('show');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  function closeOnBackdrop(e, id) {
+    if (e.target.id === id) closeModal(id);
+  }
+
+  function openMenuModal() {
+    renderSoundControls();
+    openModal('menu-modal');
+  }
+
+  function openWallpaperModal() {
+    closeModal('menu-modal');
+    state.wallpaperSlot = state.selectedPlayer;
+    renderWallpaperModal();
+    openModal('wallpaper-modal');
+  }
+
+  function selectWallpaperSlot(idx) {
+    state.wallpaperSlot = idx;
+    renderWallpaperModal();
+  }
+
+  function updateSlotName(val) {
+    state.players[state.wallpaperSlot].name = val.trim() || `Player ${state.wallpaperSlot + 1}`;
+    renderGrid();
+    saveState();
+  }
+
+  function handleCustomImageUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const dataUrl = ev.target.result;
+      state.players[state.wallpaperSlot].bg = dataUrl;
+      state.players[state.wallpaperSlot].isCustomUploaded = true;
+      renderGrid();
+      renderWallpaperModal();
+      saveState();
+      showToast(`Đã đổi ảnh cho ${state.players[state.wallpaperSlot].name}`);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  }
+
+  function getPresetLabel(pr) {
+    if (!state.presetLabels) state.presetLabels = {};
+    return state.presetLabels[pr.id] || pr.label;
+  }
+
+  function applyPresetById(id) {
+    const pr = PRESETS.find(x => x.id === id);
+    if (!pr) return;
+    const slot = state.wallpaperSlot;
+    state.players[slot].bg = pr.path;
+    state.players[slot].fallbackBg = pr.fallback;
+    state.players[slot].selectedPresetId = pr.id;
+    state.players[slot].isCustomUploaded = true;
+    renderGrid();
+    renderWallpaperModal();
+    saveState();
+    showToast(`${state.players[slot].name}: ${getPresetLabel(pr)}`);
+  }
+
+  function renameSelectedPreset() {
+    const slot = state.wallpaperSlot;
+    const curBg = state.players[slot].bg;
+    const pr = PRESETS.find(x => x.id === state.players[slot].selectedPresetId || x.path === curBg) || PRESETS[0];
+    const currentName = getPresetLabel(pr);
+    const nextName = prompt(`Nhập tên hiển thị mới cho ảnh (${pr.path}):`, currentName);
+    if (nextName === null) return;
+    if (!state.presetLabels) state.presetLabels = {};
+    const trimmed = nextName.trim();
+    if (trimmed) {
+      state.presetLabels[pr.id] = trimmed;
+    } else {
+      delete state.presetLabels[pr.id];
+    }
+    renderWallpaperModal();
+    saveState();
+    showToast(`Đã đổi tên thành: ${getPresetLabel(pr)}`);
+  }
+
+  function renderWallpaperModal() {
+    const slot = state.wallpaperSlot;
+    const tabs = document.querySelectorAll('#wallpaper-player-tabs .p-tab');
+    tabs.forEach((btn, i) => {
+      btn.classList.toggle('active', i === slot);
+      btn.textContent = state.players[i].name;
+    });
+
+    document.getElementById('slot-name-input').value = state.players[slot].name;
+
+    const grid = document.getElementById('preset-grid');
+    grid.innerHTML = PRESETS.map(pr => {
+      const label = getPresetLabel(pr);
+      const isAct = state.players[slot].bg === pr.path || state.players[slot].selectedPresetId === pr.id;
+      return `
+        <div class="preset-card ${isAct ? 'active' : ''}" onclick="applyPresetById('${pr.id}')">
+          <img src="${pr.path}" onerror="this.onerror=null;this.src='${pr.fallback}'" alt="${escapeHtml(label)}">
+          <div class="preset-label">${escapeHtml(label)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function tryLoadFolderImages() {
+    const extensions = ['png', 'jpg', 'jpeg', 'webp'];
+    state.players.forEach((p, idx) => {
+      if (p.isCustomUploaded) return;
+      const num = idx + 1;
+      let tried = 0;
+      function tryNext() {
+        if (tried >= extensions.length) return;
+        const ext = extensions[tried++];
+        const path = `image/player${num}.${ext}`;
+        const tester = new Image();
+        tester.onload = () => {
+          state.players[idx].bg = path;
+          renderGrid();
+        };
+        tester.onerror = () => tryNext();
+        tester.src = path;
+      }
+      tryNext();
+    });
+  }
+
+  loadSaved();
+  tryLoadFolderImages();
+  renderSoundControls();
+  renderTimer();
+  renderGrid();
+</script>
+</body>
+</html>
