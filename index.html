@@ -754,26 +754,82 @@
   }
 
   .rng-modal-box {
-    max-width: 320px;
+    max-width: 340px;
     text-align: center;
     align-items: center;
     border: 1.5px solid #38bdf8;
     background: radial-gradient(circle at 50% 25%, #13285c 0%, #09132e 100%);
   }
 
-  .rng-stage {
-    width: 150px;
-    height: 150px;
+  .rng-count-bar {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 6px auto 2px;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .rng-count-caption {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #93c5fd;
+  }
+
+  .rng-count-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex: 1;
+    max-width: 165px;
+  }
+
+  .rng-count-btn {
+    padding: 6px 0;
+    border-radius: 6px;
+    border: 1.5px solid #334155;
+    background: #132247;
+    color: #cbd5e1;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .rng-count-btn.active {
+    border-color: #38bdf8;
+    background: #0c335e;
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+  }
+
+  .rng-stage {
+    min-height: 136px;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 2px auto;
+    padding: 6px 4px;
     perspective: 700px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .rng-stage:hover {
+    background: rgba(56, 189, 248, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+
+  .rng-stage:active {
+    transform: scale(0.98);
   }
 
   .coin-disc {
-    width: 118px;
-    height: 118px;
+    width: 108px;
+    height: 108px;
     border-radius: 50%;
     display: flex;
     flex-direction: column;
@@ -786,6 +842,17 @@
       0 10px 24px rgba(0, 0, 0, 0.65),
       inset 0 4px 10px rgba(255, 255, 255, 0.55);
     transition: transform 0.2s ease;
+  }
+
+  .rng-stage.multi .coin-disc {
+    width: 86px;
+    height: 86px;
+    border-width: 4px;
+  }
+
+  .coin-disc.idle {
+    background: radial-gradient(circle at 32% 28%, #fde68a 0%, #d97706 65%, #78350f 100%);
+    color: #451a03;
   }
 
   .coin-disc.heads {
@@ -814,21 +881,31 @@
   }
 
   .coin-face-icon {
-    font-size: 2.35rem;
+    font-size: 2.15rem;
     line-height: 1;
     margin-bottom: 4px;
   }
 
+  .rng-stage.multi .coin-face-icon {
+    font-size: 1.65rem;
+    margin-bottom: 2px;
+  }
+
   .coin-face-code {
-    font-size: 0.82rem;
-    letter-spacing: 1.5px;
+    font-size: 0.78rem;
+    letter-spacing: 1.2px;
     font-weight: 900;
   }
 
+  .rng-stage.multi .coin-face-code {
+    font-size: 0.64rem;
+    letter-spacing: 0.6px;
+  }
+
   .dice-cube {
-    width: 112px;
-    height: 112px;
-    border-radius: 18px;
+    width: 104px;
+    height: 104px;
+    border-radius: 16px;
     background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 75%, #cbd5e1 100%);
     border: 3px solid #94a3b8;
     box-shadow:
@@ -838,9 +915,17 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
-    padding: 14px;
-    gap: 6px;
+    padding: 13px;
+    gap: 5px;
     place-items: center;
+  }
+
+  .rng-stage.multi .dice-cube {
+    width: 82px;
+    height: 82px;
+    border-radius: 13px;
+    padding: 10px;
+    gap: 4px;
   }
 
   .dice-cube.rolling {
@@ -855,12 +940,17 @@
   }
 
   .pip {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: #0f172a;
     box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
     opacity: 0;
+  }
+
+  .rng-stage.multi .pip {
+    width: 12px;
+    height: 12px;
   }
 
   .pip.on {
@@ -869,15 +959,20 @@
 
   .pip.red {
     background: #dc2626;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .rng-stage.multi .pip.red {
+    width: 15px;
+    height: 15px;
   }
 
   .rng-result-label {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 900;
     color: #f8fafc;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
   }
 
   .rng-sub-label {
@@ -899,7 +994,7 @@
     border: 1px solid #38bdf8;
     background: #0c335e;
     color: #e0f2fe;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     font-weight: 800;
     cursor: pointer;
   }
@@ -968,8 +1063,8 @@
     <button class="key-btn" onclick="appendDigit('4')">4</button>
     <button class="key-btn" onclick="appendDigit('5')">5</button>
     <button class="key-btn" onclick="appendDigit('6')">6</button>
-    <button class="key-btn icon-tile" onclick="rollDice()" title="Đổ xúc xắc">🎲</button>
-    <button class="key-btn icon-tile" onclick="flipCoin()" title="Tung đồng xu">🪙</button>
+    <button class="key-btn icon-tile" onclick="openDiceModal()" title="Mở bảng đổ xúc xắc">🎲</button>
+    <button class="key-btn icon-tile" onclick="openCoinModal()" title="Mở bảng tung đồng xu">🪙</button>
   </div>
 
   <div class="keypad-row">
@@ -1058,14 +1153,24 @@
 <div class="modal-overlay" id="rng-modal" onclick="closeOnBackdrop(event, 'rng-modal')">
   <div class="modal-box rng-modal-box">
     <div class="modal-head" style="width:100%;">
-      <span class="modal-title" id="rng-modal-title">TUNG ĐỒNG XU</span>
+      <span class="modal-title" id="rng-modal-title">ĐỔ XÚC XẮC</span>
       <button class="modal-close" onclick="closeModal('rng-modal')">&times;</button>
     </div>
-    <div class="rng-stage" id="rng-stage"></div>
-    <div class="rng-result-label" id="rng-result-label">HEADS (NGỬA)</div>
-    <div class="rng-sub-label" id="rng-sub-label">Chạm nút bên dưới để tung lại hoặc đóng</div>
+
+    <div class="rng-count-bar">
+      <span class="rng-count-caption" id="rng-count-caption">Số lượng:</span>
+      <div class="rng-count-group">
+        <button type="button" class="rng-count-btn active" id="rng-cnt-1" onclick="setRngCount(1)">1</button>
+        <button type="button" class="rng-count-btn" id="rng-cnt-2" onclick="setRngCount(2)">2</button>
+        <button type="button" class="rng-count-btn" id="rng-cnt-3" onclick="setRngCount(3)">3</button>
+      </div>
+    </div>
+
+    <div class="rng-stage" id="rng-stage" onclick="triggerRngAction()" title="Chạm vào đây để thực hiện"></div>
+    <div class="rng-result-label" id="rng-result-label">SẴN SÀNG</div>
+    <div class="rng-sub-label" id="rng-sub-label">Nhấn nút bên dưới hoặc chạm biểu tượng để đổ</div>
     <div class="rng-actions">
-      <button class="rng-btn" id="rng-reroll-btn" onclick="rerollRng()">🔄 Tung lại</button>
+      <button class="rng-btn" id="rng-action-btn" onclick="triggerRngAction()">🎲 Đổ</button>
       <button class="rng-btn close" onclick="closeModal('rng-modal')">Đóng</button>
     </div>
   </div>
@@ -1464,10 +1569,100 @@
     saveState();
   }
 
-  let lastRngMode = 'coin';
+  let rngMode = 'dice'; // 'dice' | 'coin'
+  let rngCounts = { dice: 1, coin: 1 };
 
-  function rerollRng() {
-    if (lastRngMode === 'dice') {
+  const DICE_PIP_MAP = {
+    1: [4],
+    2: [2, 6],
+    3: [2, 4, 6],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  function buildDiceHtml(val, animate = false) {
+    const active = DICE_PIP_MAP[val] || [4];
+    let pipsHtml = '';
+    for (let i = 0; i < 9; i++) {
+      const isOn = active.includes(i);
+      const isRed = (val === 1 || val === 4) && isOn;
+      pipsHtml += `<span class="pip ${isOn ? 'on' : ''} ${isRed ? 'red' : ''}"></span>`;
+    }
+    return `<div class="dice-cube ${animate ? 'rolling' : ''}">${pipsHtml}</div>`;
+  }
+
+  function buildCoinHtml(stateType, animate = false) {
+    if (stateType === 'idle') {
+      return `
+        <div class="coin-disc idle ${animate ? 'spinning' : ''}">
+          <div class="coin-face-icon">🪙</div>
+          <div class="coin-face-code">READY</div>
+        </div>
+      `;
+    }
+    const isHeads = stateType === 'heads';
+    return `
+      <div class="coin-disc ${isHeads ? 'heads' : 'tails'} ${animate ? 'spinning' : ''}">
+        <div class="coin-face-icon">${isHeads ? '👑' : '🛡️'}</div>
+        <div class="coin-face-code">${isHeads ? 'HEADS' : 'TAILS'}</div>
+      </div>
+    `;
+  }
+
+  function renderRngCountButtons() {
+    const cnt = rngCounts[rngMode] || 1;
+    [1, 2, 3].forEach(n => {
+      const btn = document.getElementById(`rng-cnt-${n}`);
+      if (btn) btn.classList.toggle('active', n === cnt);
+    });
+  }
+
+  function renderRngIdleStage() {
+    const cnt = rngCounts[rngMode] || 1;
+    const stage = document.getElementById('rng-stage');
+    stage.classList.toggle('multi', cnt > 1);
+
+    if (rngMode === 'dice') {
+      document.getElementById('rng-modal-title').textContent = '🎲 ĐỔ XÚC XẮC';
+      document.getElementById('rng-count-caption').textContent = 'Số xúc xắc:';
+      document.getElementById('rng-action-btn').textContent = '🎲 Đổ';
+      document.getElementById('rng-result-label').textContent = 'SẴN SÀNG ĐỔ';
+      document.getElementById('rng-sub-label').textContent = `Nhấn "Đổ" hoặc chạm vào ${cnt > 1 ? cnt + ' xúc xắc' : 'xúc xắc'}`;
+      stage.innerHTML = Array.from({ length: cnt }, () => buildDiceHtml(1, false)).join('');
+    } else {
+      document.getElementById('rng-modal-title').textContent = '🪙 TUNG ĐỒNG XU';
+      document.getElementById('rng-count-caption').textContent = 'Số đồng xu:';
+      document.getElementById('rng-action-btn').textContent = '🪙 Tung';
+      document.getElementById('rng-result-label').textContent = 'SẴN SÀNG TUNG';
+      document.getElementById('rng-sub-label').textContent = `Nhấn "Tung" hoặc chạm vào ${cnt > 1 ? cnt + ' đồng xu' : 'đồng xu'}`;
+      stage.innerHTML = Array.from({ length: cnt }, () => buildCoinHtml('idle', false)).join('');
+    }
+  }
+
+  function openDiceModal() {
+    rngMode = 'dice';
+    renderRngCountButtons();
+    renderRngIdleStage();
+    openModal('rng-modal');
+  }
+
+  function openCoinModal() {
+    rngMode = 'coin';
+    renderRngCountButtons();
+    renderRngIdleStage();
+    openModal('rng-modal');
+  }
+
+  function setRngCount(n) {
+    rngCounts[rngMode] = n;
+    SFX.key(String(n));
+    renderRngCountButtons();
+    renderRngIdleStage();
+  }
+
+  function triggerRngAction() {
+    if (rngMode === 'dice') {
       rollDice();
     } else {
       flipCoin();
@@ -1475,59 +1670,60 @@
   }
 
   function flipCoin() {
-    lastRngMode = 'coin';
+    rngMode = 'coin';
+    const cnt = rngCounts.coin || 1;
     SFX.coin();
-    const isHeads = Math.random() < 0.5;
-    const res = isHeads ? 'HEADS (Ngửa)' : 'TAILS (Sấp)';
-    addLog(`Tung đồng xu: ${res}`);
+
+    const results = Array.from({ length: cnt }, () => Math.random() < 0.5);
+    const headsCount = results.filter(Boolean).length;
+    const tailsCount = cnt - headsCount;
+
+    const summaryText = results.map(h => (h ? 'HEADS (Ngửa)' : 'TAILS (Sấp)')).join(', ');
+    addLog(cnt === 1 ? `Tung đồng xu: ${summaryText}` : `Tung ${cnt} đồng xu: ${summaryText}`);
     saveState();
 
-    document.getElementById('rng-modal-title').textContent = '🪙 KẾT QUẢ ĐỒNG XU';
-    document.getElementById('rng-reroll-btn').textContent = '🪙 Tung lại';
-    document.getElementById('rng-result-label').textContent = isHeads ? 'HEADS — MẶT NGỬA' : 'TAILS — MẶT SẤP';
-    document.getElementById('rng-sub-label').textContent = isHeads ? 'Mặt vàng (Ngửa)' : 'Mặt bạc (Sấp)';
+    document.getElementById('rng-modal-title').textContent = '🪙 TUNG ĐỒNG XU';
+    document.getElementById('rng-action-btn').textContent = '🪙 Tung';
+
+    if (cnt === 1) {
+      const isHeads = results[0];
+      document.getElementById('rng-result-label').textContent = isHeads ? 'HEADS — MẶT NGỬA' : 'TAILS — MẶT SẤP';
+      document.getElementById('rng-sub-label').textContent = 'Chạm đồng xu hoặc "Tung" để tung tiếp';
+    } else {
+      document.getElementById('rng-result-label').textContent = `${headsCount} NGỬA · ${tailsCount} SẤP`;
+      document.getElementById('rng-sub-label').textContent = results.map((h, idx) => `#${idx + 1}: ${h ? 'Ngửa' : 'Sấp'}`).join(' · ');
+    }
 
     const stage = document.getElementById('rng-stage');
-    stage.innerHTML = `
-      <div class="coin-disc ${isHeads ? 'heads' : 'tails'} spinning">
-        <div class="coin-face-icon">${isHeads ? '👑' : '🛡️'}</div>
-        <div class="coin-face-code">${isHeads ? 'HEADS' : 'TAILS'}</div>
-      </div>
-    `;
-    openModal('rng-modal');
+    stage.classList.toggle('multi', cnt > 1);
+    stage.innerHTML = results.map(h => buildCoinHtml(h ? 'heads' : 'tails', true)).join('');
   }
 
   function rollDice() {
-    lastRngMode = 'dice';
+    rngMode = 'dice';
+    const cnt = rngCounts.dice || 1;
     SFX.dice();
-    const val = Math.floor(Math.random() * 6) + 1;
-    addLog(`Đổ xúc xắc: ${val}`);
+
+    const vals = Array.from({ length: cnt }, () => Math.floor(Math.random() * 6) + 1);
+    const total = vals.reduce((a, b) => a + b, 0);
+
+    addLog(cnt === 1 ? `Đổ xúc xắc: ${vals[0]}` : `Đổ ${cnt} xúc xắc: ${vals.join(' + ')} = ${total}`);
     saveState();
 
-    const pipMap = {
-      1: [4],
-      2: [2, 6],
-      3: [2, 4, 6],
-      4: [0, 2, 6, 8],
-      5: [0, 2, 4, 6, 8],
-      6: [0, 2, 3, 5, 6, 8]
-    };
-    const active = pipMap[val] || [4];
-    let pipsHtml = '';
-    for (let i = 0; i < 9; i++) {
-      const isOn = active.includes(i);
-      const isRed = (val === 1 || val === 4) && isOn;
-      pipsHtml += `<span class="pip ${isOn ? 'on' : ''} ${isRed ? 'red' : ''}"></span>`;
+    document.getElementById('rng-modal-title').textContent = '🎲 ĐỔ XÚC XẮC';
+    document.getElementById('rng-action-btn').textContent = '🎲 Đổ';
+
+    if (cnt === 1) {
+      document.getElementById('rng-result-label').textContent = `SỐ ${vals[0]}`;
+      document.getElementById('rng-sub-label').textContent = 'Chạm xúc xắc hoặc "Đổ" để đổ tiếp';
+    } else {
+      document.getElementById('rng-result-label').textContent = `TỔNG: ${total}`;
+      document.getElementById('rng-sub-label').textContent = `Các viên: ${vals.join(' · ')}`;
     }
 
-    document.getElementById('rng-modal-title').textContent = '🎲 KẾT QUẢ XÚC XẮC';
-    document.getElementById('rng-reroll-btn').textContent = '🎲 Đổ lại';
-    document.getElementById('rng-result-label').textContent = `SỐ ${val}`;
-    document.getElementById('rng-sub-label').textContent = `Xúc xắc 6 mặt ra ${val} nút`;
-
     const stage = document.getElementById('rng-stage');
-    stage.innerHTML = `<div class="dice-cube rolling">${pipsHtml}</div>`;
-    openModal('rng-modal');
+    stage.classList.toggle('multi', cnt > 1);
+    stage.innerHTML = vals.map(v => buildDiceHtml(v, true)).join('');
   }
 
   function addLog(text) {
