@@ -1455,9 +1455,11 @@
       p.maxLp = 8000;
     });
     state.inputStr = '';
+    state.secondsElapsed = 0;
+    renderTimer();
     SFX.reset();
-    addLog('Reset trận đấu về 8000 LP');
-    showToast('Đã reset trận đấu');
+    addLog('Reset trận đấu về 8000 LP & đồng hồ 00:00');
+    showToast('Đã reset trận đấu & đồng hồ 00:00');
     renderGrid();
     saveState();
   }
