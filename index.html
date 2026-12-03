@@ -302,35 +302,38 @@
     min-height: 0;
     padding: 3px 8px 6px;
     display: grid;
-    grid-template-rows: 1.05fr 1fr 1fr 1fr 0.95fr;
+    grid-template-rows: repeat(5, 1fr);
     gap: 5px;
   }
 
   .calc-top-bar {
     display: grid;
-    grid-template-columns: 1.9fr 0.9fr 0.9fr 1.1fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 5px;
     min-height: 0;
+    align-items: stretch;
   }
 
   .input-screen {
     position: relative;
+    height: 100%;
     background: #eef2f6;
     border: 2.5px solid var(--active-border, #22c55e);
     border-radius: 4px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    padding: 0 8px;
+    padding: 0 10px;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
     min-height: 0;
   }
 
   .input-target-label {
     position: absolute;
-    top: 2px;
-    left: 6px;
-    font-size: 0.64rem;
+    top: 3px;
+    left: 7px;
+    font-size: 0.68rem;
+    line-height: 1.1;
     font-weight: 700;
     color: #475569;
   }
@@ -338,13 +341,15 @@
   .input-val {
     font-size: clamp(2rem, 4.2vw, 2.5rem);
     font-weight: 700;
+    line-height: 1;
     color: #0f172a;
     font-variant-numeric: tabular-nums;
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .op-btn {
-    border: none;
+    height: 100%;
+    border: 1px solid rgba(15, 23, 42, 0.25);
     border-radius: 4px;
     font-weight: 800;
     cursor: pointer;
@@ -363,19 +368,19 @@
   .btn-plus {
     background: linear-gradient(180deg, #93c5fd 0%, #60a5fa 100%);
     color: #0f172a;
-    font-size: 1.45rem;
+    font-size: clamp(1.6rem, 3.4vw, 2.1rem);
   }
 
   .btn-minus {
     background: linear-gradient(180deg, #fca5a5 0%, #f87171 100%);
     color: #1f0909;
-    font-size: 1.55rem;
+    font-size: clamp(1.7rem, 3.5vw, 2.2rem);
   }
 
   .btn-clear {
     background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
     color: #ffffff;
-    font-size: 1.25rem;
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
   }
 
   .keypad-row {
@@ -457,15 +462,15 @@
   }
 
   .key-btn.yugi-menu-btn {
-    padding: 2px 6px;
+    padding: 2px 4px;
     background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
   }
 
   .yugi-emblem {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.78rem;
+    gap: 3px;
+    font-size: clamp(0.76rem, 2.4vw, 0.95rem);
     font-weight: 900;
     color: #1e293b;
   }
@@ -474,19 +479,34 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
     border-radius: 4px;
     background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
     color: #3b0764;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     font-weight: 900;
     border: 1px solid #92400e;
+    flex-shrink: 0;
+  }
+
+  .key-btn.okt-btn {
+    background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%);
+    border-color: #dc2626;
+    color: #ffffff;
+    font-size: clamp(0.85rem, 2.7vw, 1.15rem);
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  .key-btn.okt-btn:active {
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
   }
 
   .bottom-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr) 2fr;
+    grid-template-columns: repeat(5, 1fr);
     gap: 5px;
     min-height: 0;
   }
@@ -514,10 +534,10 @@
     background: #0b1633;
     border: 1px solid #2563eb;
     border-radius: 10px;
-    padding: 14px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     overflow-y: auto;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
   }
@@ -527,11 +547,11 @@
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid #1e3a8a;
-    padding-bottom: 8px;
+    padding-bottom: 10px;
   }
 
   .modal-title {
-    font-size: 1rem;
+    font-size: 1.15rem;
     font-weight: 800;
     color: #38bdf8;
     letter-spacing: 0.5px;
@@ -541,10 +561,10 @@
     background: #172554;
     border: 1px solid #3b82f6;
     color: #fff;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 6px;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     font-weight: 700;
     cursor: pointer;
   }
@@ -552,23 +572,25 @@
   .menu-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
   }
 
   .menu-action-btn {
     width: 100%;
-    padding: 11px 12px;
-    border-radius: 7px;
-    border: 1px solid #334155;
+    padding: 15px 16px;
+    border-radius: 9px;
+    border: 1.5px solid #334155;
     background: #132247;
     color: #f8fafc;
-    font-size: 0.9rem;
+    font-size: 1.08rem;
+    line-height: 1.3;
     font-weight: 700;
     text-align: left;
     cursor: pointer;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
   }
 
   .menu-action-btn:active {
@@ -579,12 +601,6 @@
     border-color: #38bdf8;
     background: #0c335e;
     color: #7dd3fc;
-  }
-
-  .menu-action-btn.danger {
-    border-color: #ef4444;
-    background: #3b111a;
-    color: #fca5a5;
   }
 
   .player-tabs {
@@ -961,6 +977,7 @@
     <button class="key-btn yugi-menu-btn" onclick="openMenuModal()" title="Menu điều khiển">
       <span class="yugi-emblem"><span class="yugi-badge">⚔</span>MENU</span>
     </button>
+    <button class="key-btn okt-btn" onclick="otkLP()" title="Đặt điểm Player đang chọn về 0">OKT</button>
   </div>
 </section>
 
@@ -976,37 +993,9 @@
         <span>🖼️ Đổi ảnh nền cho từng Player</span>
         <span>&rsaquo;</span>
       </button>
-      <button class="menu-action-btn" onclick="otkLP(); closeModal('menu-modal');">
-        <span>💀 OTK Player đang chọn (LP = 0)</span>
-        <span>OTK</span>
-      </button>
-      <button class="menu-action-btn" onclick="doubleLP(); closeModal('menu-modal');">
-        <span>✨ Nhân đôi LP Player đang chọn</span>
-        <span>&times;2</span>
-      </button>
       <button class="menu-action-btn" onclick="toggleSound(); renderMenuSoundLabel();">
-        <span>🔊 Âm thanh hiệu ứng (Duel Pro SFX)</span>
+        <span>🔊 Âm thanh hiệu ứng</span>
         <span id="menu-sound-state">BẬT</span>
-      </button>
-      <button class="menu-action-btn" onclick="testDuelProSound()">
-        <span>🎵 Nghe thử chuỗi âm thanh Duel Pro</span>
-        <span>TEST</span>
-      </button>
-      <button class="menu-action-btn" onclick="setStartingLP(8000)">
-        <span>⚡ Đặt lại LP chuẩn 8,000 cho tất cả</span>
-        <span>8000</span>
-      </button>
-      <button class="menu-action-btn" onclick="setStartingLP(4000)">
-        <span>🔥 Đặt LP Speed Duel 4,000 cho tất cả</span>
-        <span>4000</span>
-      </button>
-      <button class="menu-action-btn" onclick="resetTimer()">
-        <span>⏱️ Đặt lại đồng hồ trận đấu về 00:00</span>
-        <span>00:00</span>
-      </button>
-      <button class="menu-action-btn danger" onclick="resetMatch(); closeModal('menu-modal');">
-        <span>🔄 Reset toàn bộ trận đấu</span>
-        <span>Reset</span>
       </button>
     </div>
   </div>
@@ -1238,14 +1227,6 @@
     }
   }
 
-  function testDuelProSound() {
-    state.soundEnabled = true;
-    renderSoundControls();
-    SFX.lpGain();
-    setTimeout(() => SFX.lpDamage(true), 520);
-    showToast('🎵 Đang phát âm thanh mẫu Duel Pro');
-  }
-
   let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   let toastTimeout = null;
 
@@ -1297,14 +1278,6 @@
     state.timerRunning = !state.timerRunning;
     renderTimer();
     showToast(state.timerRunning ? 'Đồng hồ đang chạy' : 'Đã tạm dừng đồng hồ');
-    saveState();
-  }
-
-  function resetTimer() {
-    state.secondsElapsed = 0;
-    state.timerRunning = true;
-    renderTimer();
-    showToast('Đã đặt đồng hồ về 00:00');
     saveState();
   }
 
@@ -1453,37 +1426,14 @@
     saveState();
   }
 
-  function doubleLP() {
-    pushUndo();
-    const p = state.players[state.selectedPlayer];
-    const oldLp = p.lp;
-    p.lp = oldLp * 2;
-    SFX.lpGain();
-    addLog(`${p.name}: x2 LP (${oldLp} → ${p.lp})`);
-    renderGrid();
-    saveState();
-  }
-
   function otkLP() {
     pushUndo();
     const p = state.players[state.selectedPlayer];
     const oldLp = p.lp;
     p.lp = 0;
     SFX.otk();
-    addLog(`${p.name}: OTK (${oldLp} → 0)`);
-    renderGrid();
-    saveState();
-  }
-
-  function setStartingLP(lp) {
-    pushUndo();
-    state.players.forEach(p => {
-      p.lp = lp;
-      p.maxLp = lp;
-    });
-    SFX.lpGain();
-    addLog(`Đặt LP tất cả người chơi = ${lp}`);
-    showToast(`Đã đặt ${lp} LP`);
+    addLog(`${p.name}: OKT (${oldLp} → 0)`);
+    showToast(`${p.name}: 0 LP`);
     renderGrid();
     saveState();
   }
