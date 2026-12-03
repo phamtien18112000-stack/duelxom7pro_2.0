@@ -308,13 +308,15 @@
 
   .calc-top-bar {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: repeat(5, 1fr);
     gap: 5px;
     min-height: 0;
+    min-width: 0;
     align-items: stretch;
   }
 
   .input-screen {
+    grid-column: span 2;
     position: relative;
     height: 100%;
     background: #eef2f6;
@@ -326,6 +328,7 @@
     padding: 0 10px;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
     min-height: 0;
+    min-width: 0;
   }
 
   .input-target-label {
@@ -359,6 +362,7 @@
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
     transition: transform 0.08s ease;
     min-height: 0;
+    min-width: 0;
   }
 
   .op-btn:active {
@@ -388,11 +392,13 @@
     grid-template-columns: repeat(5, 1fr);
     gap: 5px;
     min-height: 0;
+    min-width: 0;
   }
 
   .key-btn {
     height: 100%;
     min-height: 0;
+    min-width: 0;
     border: 1px solid #94a3b8;
     border-radius: 4px;
     background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
@@ -446,6 +452,8 @@
     background: linear-gradient(180deg, #fca5a5 0%, #f87171 100%);
     border-color: #ef4444;
     color: #1f0909;
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1;
     font-weight: 900;
   }
 
@@ -458,7 +466,8 @@
   }
 
   .key-btn.icon-tile {
-    font-size: 1.25rem;
+    font-size: 2.5rem;
+    line-height: 1;
   }
 
   .key-btn.yugi-menu-btn {
@@ -509,6 +518,7 @@
     grid-template-columns: repeat(5, 1fr);
     gap: 5px;
     min-height: 0;
+    min-width: 0;
   }
 
   .modal-overlay {
